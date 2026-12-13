@@ -62,17 +62,17 @@
             let digest = NIST.FIPS.`180`.`4`.Digest(bytes: [Byte](repeating: Byte(bitPattern: 0x61), count: 32))
             let encoder = JSONEncoder()
             Self.record("NIST.FIPS.`180`.`4`.Digest.encode(to:)", expected: 6) {
-                Benchmark.consume(try? encoder.encode(digest))
+                do { Benchmark.consume(try encoder.encode(digest)) } catch {}
             }
         }
 
         @Test
-        func `NIST.FIPS.180.4.Digest.init(from:)`() {
+        func `NIST.FIPS.180.4.Digest.init(from:)`() throws {
             let digest = NIST.FIPS.`180`.`4`.Digest(bytes: [Byte](repeating: Byte(bitPattern: 0x61), count: 32))
-            let data = (try? JSONEncoder().encode(digest)) ?? Data()
+            let data = try JSONEncoder().encode(digest)
             let decoder = JSONDecoder()
             Self.record("NIST.FIPS.`180`.`4`.Digest.init(from:)", expected: 6) {
-                Benchmark.consume(try? decoder.decode(NIST.FIPS.`180`.`4`.Digest.self, from: data))
+                do { Benchmark.consume(try decoder.decode(NIST.FIPS.`180`.`4`.Digest.self, from: data)) } catch {}
             }
         }
     }
