@@ -48,10 +48,11 @@ extension NIST.FIPS.`180`.`4`.Digest: Equatable {
         guard lhs.count == rhs.count else { return false }
         let left = lhs.span
         let right = rhs.span
-        for index in left.indices where left[index] != right[index] {
-            return false
+        var difference: Swift.UInt8 = 0
+        for index in left.indices {
+            difference |= left[index].bitPattern ^ right[index].bitPattern
         }
-        return true
+        return difference == 0
     }
 }
 

@@ -83,6 +83,17 @@ struct `NIST.FIPS.180.4 Tests` {
     @Suite
     struct `Edge Case` {
         @Test
+        func `digests differ when any one byte differs`() {
+            let digest = NIST.FIPS.`180`.`4`.SHA256.digest(`NIST.FIPS.180.4 Tests`.abc)
+            #expect(NIST.FIPS.`180`.`4`.Digest(bytes: digest.bytes) == digest)
+            for position in digest.bytes.indices {
+                var bytes = digest.bytes
+                bytes[position] = Byte(bitPattern: bytes[position].bitPattern ^ 0x01)
+                #expect(NIST.FIPS.`180`.`4`.Digest(bytes: bytes) != digest)
+            }
+        }
+
+        @Test
         func `hex parse is the exact inverse of hex rendering`() {
             let digest = NIST.FIPS.`180`.`4`.SHA1.digest(`NIST.FIPS.180.4 Tests`.abc)
             #expect(NIST.FIPS.`180`.`4`.Digest(hex: digest.hex) == digest)
