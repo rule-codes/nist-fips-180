@@ -1,7 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
-    import FIPS_180_4_Digest
+    import NIST_FIPS_180_4_Digest
     import Foundation
     import Testing
 

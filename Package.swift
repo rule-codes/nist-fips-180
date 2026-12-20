@@ -12,8 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "FIPS 180-4", targets: ["FIPS 180-4"]),
-        .library(name: "FIPS 180-4 Digest", targets: ["FIPS 180-4 Digest"]),
+        .library(name: "NIST FIPS 180-4", targets: ["NIST FIPS 180-4"]),
+        .library(name: "NIST FIPS 180-4 Digest", targets: ["NIST FIPS 180-4 Digest"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -28,24 +28,24 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "FIPS 180-4 Digest",
+            name: "NIST FIPS 180-4 Digest",
             dependencies: [
                 .product(name: "NIST FIPS", package: "nist-fips"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .target(
-            name: "FIPS 180-4",
+            name: "NIST FIPS 180-4",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .target(name: "FIPS 180-4 Digest"),
+                .target(name: "NIST FIPS 180-4 Digest"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),
         .testTarget(
-            name: "FIPS 180-4 Tests",
+            name: "NIST FIPS 180-4 Tests",
             dependencies: [
-                .target(name: "FIPS 180-4"),
+                .target(name: "NIST FIPS 180-4"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Benchmark", package: "benchmark"),
                 .product(name: "Apple Darwin", package: "apple-darwin", condition: .when(platforms: [.macOS])),

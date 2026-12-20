@@ -1,7 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
-    import FIPS_180_4
+    import NIST_FIPS_180_4
     import Testing
 
     extension Allocations {
