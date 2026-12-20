@@ -2,9 +2,7 @@ import Byte
 import NIST_FIPS_180_4
 import Testing
 
-enum `SHA Padding Boundary Tests` {}
-
-extension `SHA Padding Boundary Tests` {
+extension `NIST.FIPS.180.4 Tests` {
     @Suite
     struct `SHA padding boundaries` {
         static let vectors: [(Int, String, String, String, String)] = [

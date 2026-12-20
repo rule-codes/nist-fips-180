@@ -2,7 +2,7 @@ import Byte
 import NIST_FIPS_180_4
 import Testing
 
-@Suite
+@Suite(.serialized)
 struct `NIST.FIPS.180.4 Tests` {
     static let abc: [Byte] = Array("abc".utf8).map(Byte.init(_:))
     static let twoBlock: [Byte] = Array(
