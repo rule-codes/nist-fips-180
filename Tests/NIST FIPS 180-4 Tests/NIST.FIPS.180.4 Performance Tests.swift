@@ -29,7 +29,7 @@
 
             static func count(_ body: () -> Void) -> UInt {
                 #if os(macOS)
-                    Apple_Darwin::Darwin.Memory.Allocation.Count.measure(body).calls.rawValue
+                    Apple.Darwin.Memory.Allocation.Count.measure(body).calls.rawValue
                 #else
                     Linux.Memory.Allocation.Count.measure(body).calls.rawValue
                 #endif
