@@ -121,19 +121,21 @@ extension NIST.FIPS.`180`.`4`.Digest {
     }
 }
 
-extension NIST.FIPS.`180`.`4`.Digest: Codable {
+#if !hasFeature(Embedded)
+    extension NIST.FIPS.`180`.`4`.Digest: Codable {
 
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let text = try container.decode(String.self)
-        guard let digest = Self(hex: text) else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "not a FIPS 180-4 digest: \(text)")
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            let text = try container.decode(String.self)
+            guard let digest = Self(hex: text) else {
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "not a FIPS 180-4 digest: \(text)")
+            }
+            self = digest
         }
-        self = digest
-    }
 
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.singleValueContainer()
-        try container.encode(hex)
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(hex)
+        }
     }
-}
+#endif
