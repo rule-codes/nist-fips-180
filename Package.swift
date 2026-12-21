@@ -12,8 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "NIST FIPS 180-4", targets: ["NIST FIPS 180-4"]),
-        .library(name: "NIST FIPS 180-4 Digest", targets: ["NIST FIPS 180-4 Digest"]),
+        .library(name: "NIST FIPS 180-4", targets: ["NIST FIPS 180-4"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -28,17 +27,10 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "NIST FIPS 180-4 Digest",
-            dependencies: [
-                .product(name: "NIST FIPS", package: "nist-fips"),
-                .product(name: "Byte", package: "byte"),
-            ]
-        ),
-        .target(
             name: "NIST FIPS 180-4",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .target(name: "NIST FIPS 180-4 Digest"),
+                .product(name: "NIST FIPS", package: "nist-fips"),
                 .product(name: "Byte", package: "byte"),
             ]
         ),

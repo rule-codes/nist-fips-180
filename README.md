@@ -1,6 +1,6 @@
 # nist-fips-180-4
 
-Use this package when you need a SHA-1, SHA-256, SHA-384 or SHA-512 digest of bytes, or need to check that a string is such a digest in hex. Start from `` NIST.FIPS.`180`.`4`.SHA256 ``, or `` NIST.FIPS.`180`.`4`.SHA1 ``, `` NIST.FIPS.`180`.`4`.SHA384 `` or `` NIST.FIPS.`180`.`4`.SHA512 ``, and work with the `` NIST.FIPS.`180`.`4`.Digest `` they return. The hash functions are written here in Swift, with no cryptography library under them. The `FIPS 180-4 Digest` product holds only the digest value and its hex form, so code that stores or compares digests can depend on it alone. SHA-224, SHA-512/224 and SHA-512/256 are not provided.
+Use this package when you need a SHA-1, SHA-256, SHA-384 or SHA-512 digest of bytes, or need to check that a string is such a digest in hex. Start from `` NIST.FIPS.`180`.`4`.SHA256 ``, or `` NIST.FIPS.`180`.`4`.SHA1 ``, `` NIST.FIPS.`180`.`4`.SHA384 `` or `` NIST.FIPS.`180`.`4`.SHA512 ``, and work with the `` NIST.FIPS.`180`.`4`.Digest `` they return. The hash functions are written here in Swift, with no cryptography library under them. SHA-224, SHA-512/224 and SHA-512/256 are not provided.
 
 ## Laws
 

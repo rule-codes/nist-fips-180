@@ -1,1 +1,1 @@
-@_exported public import NIST_FIPS_180_4_Digest
+@_exported public import NIST_FIPS
