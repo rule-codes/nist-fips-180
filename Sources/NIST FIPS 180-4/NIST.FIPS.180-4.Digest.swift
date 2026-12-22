@@ -1,6 +1,6 @@
 public import Byte
 
-extension NIST.FIPS.`180`.`4` {
+extension NIST.FIPS.`180-4` {
 
     public struct Digest: Sendable {
         package var storage: InlineArray<64, Byte>
@@ -23,7 +23,7 @@ extension NIST.FIPS.`180`.`4` {
     }
 }
 
-extension NIST.FIPS.`180`.`4`.Digest {
+extension NIST.FIPS.`180-4`.Digest {
 
     public var span: Span<Byte> {
         @_lifetime(borrow self)
@@ -43,7 +43,7 @@ extension NIST.FIPS.`180`.`4`.Digest {
     }
 }
 
-extension NIST.FIPS.`180`.`4`.Digest: Equatable {
+extension NIST.FIPS.`180-4`.Digest: Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
         guard lhs.count == rhs.count else { return false }
         let left = lhs.span
@@ -56,7 +56,7 @@ extension NIST.FIPS.`180`.`4`.Digest: Equatable {
     }
 }
 
-extension NIST.FIPS.`180`.`4`.Digest: Hashable {
+extension NIST.FIPS.`180-4`.Digest: Hashable {
     public func hash(into hasher: inout Swift.Hasher) {
         hasher.combine(count)
         let bytes = span
@@ -66,7 +66,7 @@ extension NIST.FIPS.`180`.`4`.Digest: Hashable {
     }
 }
 
-extension NIST.FIPS.`180`.`4`.Digest {
+extension NIST.FIPS.`180-4`.Digest {
 
     public static let lengths: Swift::Set<Int> = [20, 28, 32, 48, 64]
 
@@ -122,7 +122,7 @@ extension NIST.FIPS.`180`.`4`.Digest {
 }
 
 #if !hasFeature(Embedded)
-    extension NIST.FIPS.`180`.`4`.Digest: Codable {
+    extension NIST.FIPS.`180-4`.Digest: Codable {
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.singleValueContainer()

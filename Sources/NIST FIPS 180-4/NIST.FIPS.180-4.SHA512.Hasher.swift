@@ -1,7 +1,7 @@
 public import Byte
 public import Standard_Library_Extensions_Span
 
-extension NIST.FIPS.`180`.`4`.SHA512 {
+extension NIST.FIPS.`180-4`.SHA512 {
     public struct Hasher: Sendable {
         var h0: UInt64
         var h1: UInt64
@@ -36,7 +36,7 @@ extension NIST.FIPS.`180`.`4`.SHA512 {
     }
 }
 
-extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
+extension NIST.FIPS.`180-4`.SHA512.Hasher {
     static let k: InlineArray<80, UInt64> = [
         0x428a_2f98_d728_ae22, 0x7137_4491_23ef_65cd, 0xb5c0_fbcf_ec4d_3b2f, 0xe9b5_dba5_8189_dbbc,
         0x3956_c25b_f348_b538, 0x59f1_11f1_b605_d019, 0x923f_82a4_af19_4f9b, 0xab1c_5ed5_da6d_8118,
@@ -154,7 +154,7 @@ extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
         }
     }
 
-    public func finalize() -> NIST.FIPS.`180`.`4`.Digest {
+    public func finalize() -> NIST.FIPS.`180-4`.Digest {
         var copy = self
         let bitLengthHigh = copy.totalBytes >> 61
         let bitLengthLow = copy.totalBytes &<< 3
@@ -195,6 +195,6 @@ extension NIST.FIPS.`180`.`4`.SHA512.Hasher {
             result.store(copy.h6, at: 48)
             result.store(copy.h7, at: 56)
         }
-        return NIST.FIPS.`180`.`4`.Digest(storage: result, count: copy.outputWords &* 8)
+        return NIST.FIPS.`180-4`.Digest(storage: result, count: copy.outputWords &* 8)
     }
 }
