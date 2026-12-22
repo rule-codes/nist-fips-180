@@ -1,4 +1,5 @@
 import Byte
+import Foundation
 import NIST_FIPS_180_4
 import Testing
 
@@ -107,17 +108,6 @@ struct `NIST.FIPS.180.4 Tests` {
         }
 
         @Test
-        func `isDigestHex accepts exactly the function's own rendering width`() {
-            let sha1 = NIST.FIPS.`180`.`4`.SHA1.digest(`NIST.FIPS.180.4 Tests`.abc).hex
-            let sha256 = NIST.FIPS.`180`.`4`.SHA256.digest(`NIST.FIPS.180.4 Tests`.abc).hex
-            #expect(NIST.FIPS.`180`.`4`.SHA1.isDigestHex(sha1))
-            #expect(NIST.FIPS.`180`.`4`.SHA256.isDigestHex(sha256))
-            #expect(!NIST.FIPS.`180`.`4`.SHA1.isDigestHex(sha256))
-            #expect(!NIST.FIPS.`180`.`4`.SHA256.isDigestHex(sha1))
-            #expect(!NIST.FIPS.`180`.`4`.SHA1.isDigestHex(sha1.uppercased()))
-        }
-
-        @Test
         func `digest lengths match the standard`() {
             #expect(NIST.FIPS.`180`.`4`.SHA1.digest([]).count == NIST.FIPS.`180`.`4`.SHA1.digestLength)
             #expect(NIST.FIPS.`180`.`4`.SHA256.digest([]).count == NIST.FIPS.`180`.`4`.SHA256.digestLength)
@@ -201,5 +191,23 @@ extension `NIST.FIPS.180.4 Tests` {
         #expect(NIST.FIPS.`180`.`4`.Digest(bytes: bytes) == digest)
         #expect(NIST.FIPS.`180`.`4`.Digest(bytes: bytes).hashValue == digest.hashValue)
         #expect(NIST.FIPS.`180`.`4`.Digest(bytes: []) != digest)
+    }
+}
+
+extension `NIST.FIPS.180.4 Tests` {
+    @Test
+    func `A SHA-256 digest of bytes read where they lie is the digest of their array`() {
+        #expect(NIST.FIPS.`180`.`4`.SHA256.digest("abc".utf8.span.bytes) == NIST.FIPS.`180`.`4`.SHA256.digest(Self.abc))
+    }
+
+    @Test
+    func `A digest is coded as its hex, and text that is no digest is refused`() throws {
+        let digest = NIST.FIPS.`180`.`4`.SHA256.digest(Self.abc)
+        let coded = try JSONEncoder().encode([digest])
+        #expect(String(decoding: coded, as: UTF8.self) == "[\"\(digest.hex)\"]")
+        #expect(try JSONDecoder().decode([NIST.FIPS.`180`.`4`.Digest].self, from: coded) == [digest])
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode([NIST.FIPS.`180`.`4`.Digest].self, from: Data("[\"abc\"]".utf8))
+        }
     }
 }

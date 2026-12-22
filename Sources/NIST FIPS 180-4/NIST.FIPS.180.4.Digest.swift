@@ -13,7 +13,7 @@ extension NIST.FIPS.`180`.`4` {
         }
 
         public init(bytes: [Byte]) {
-            precondition(bytes.count <= 64, "a FIPS 180-4 digest holds at most 64 bytes")
+            precondition(bytes.count <= 64)
             var storage = InlineArray<64, Byte>(repeating: Byte(bitPattern: 0))
             for index in bytes.indices {
                 storage[index] = bytes[index]

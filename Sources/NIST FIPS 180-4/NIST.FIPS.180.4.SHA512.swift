@@ -10,10 +10,6 @@ extension NIST.FIPS.`180`.`4`.SHA512 {
 
     public static let digestLength = 64
 
-    public static func isDigestHex(_ value: String) -> Bool {
-        NIST.FIPS.`180`.`4`.Digest(hex: value)?.count == digestLength
-    }
-
     public static func digest(_ bytes: borrowing Span.Raw) -> NIST.FIPS.`180`.`4`.Digest {
         var hasher = Hasher()
         hasher.update(bytes)

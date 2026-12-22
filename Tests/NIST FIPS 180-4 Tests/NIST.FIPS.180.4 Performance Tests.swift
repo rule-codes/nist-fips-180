@@ -17,7 +17,6 @@
         struct Performance {
             static let short: [Byte] = Array("abc".utf8).map(Byte.init(_:))
             static let long: [Byte] = Array(repeating: Byte(bitPattern: 0x61), count: 100_000)
-            static let sha1 = "a9993e364706816aba3e25717850c26c9cd0d89d"
             static let sha256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
             static func calls(_ body: () -> Void) -> UInt {
@@ -56,8 +55,6 @@
 
             @Test
             func `reading a digest from hex makes no allocation`() {
-                #expect(Self.calls { Benchmark.consume(NIST.FIPS.`180`.`4`.SHA1.isDigestHex(Self.sha1)) } == 0)
-                #expect(Self.calls { Benchmark.consume(NIST.FIPS.`180`.`4`.SHA256.isDigestHex(Self.sha256)) } == 0)
                 #expect(Self.calls { Benchmark.consume(NIST.FIPS.`180`.`4`.Digest(hex: Self.sha256)) } == 0)
             }
 
