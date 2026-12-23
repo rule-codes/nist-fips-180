@@ -49,6 +49,26 @@ struct `NIST.FIPS.180-4 Tests` {
         }
 
         @Test
+        func `sha224 matches the standards vectors`() {
+            #expect(
+                NIST.FIPS.`180-4`.SHA224.digest([]).hex
+                    == "d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f"
+            )
+            #expect(
+                NIST.FIPS.`180-4`.SHA224.digest(`NIST.FIPS.180-4 Tests`.abc).hex
+                    == "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7"
+            )
+            #expect(
+                NIST.FIPS.`180-4`.SHA224.digest(`NIST.FIPS.180-4 Tests`.twoBlock).hex
+                    == "75388b16512776cc5dba5da1fd890150b0c6455cb4f58b1952522525"
+            )
+            #expect(
+                NIST.FIPS.`180-4`.SHA224.digest([Byte](repeating: Byte(bitPattern: 0x61), count: 1_000_000)).hex
+                    == "20794655980c91d8bbb4c1ea97618a4bf03f42581948b2ee4ee7ad67"
+            )
+        }
+
+        @Test
         func `sha384 matches the standards vectors`() {
             #expect(
                 NIST.FIPS.`180-4`.SHA384.digest([]).hex
@@ -209,5 +229,36 @@ extension `NIST.FIPS.180-4 Tests` {
         #expect(throws: DecodingError.self) {
             try JSONDecoder().decode([NIST.FIPS.`180-4`.Digest].self, from: Data("[\"abc\"]".utf8))
         }
+    }
+}
+
+extension `NIST.FIPS.180-4 Tests` {
+    @Test
+    func `Every split of a message into three pieces gives the same SHA-224 digest`() {
+        let message = Array(Self.message[0..<130])
+        let whole = NIST.FIPS.`180-4`.SHA224.digest(message)
+        for first in 0...message.count {
+            for second in first...message.count {
+                var hasher = NIST.FIPS.`180-4`.SHA224.Hasher()
+                hasher.update(Array(message[..<first]))
+                hasher.update(Array(message[first..<second]))
+                let rest: [UInt8] = message[second...].map(\.bitPattern)
+                hasher.update(rest.span.bytes)
+                #expect(hasher.finalize() == whole)
+            }
+        }
+        var single = NIST.FIPS.`180-4`.SHA224.Hasher()
+        for byte in message { single.update([byte]) }
+        #expect(single.finalize() == whole)
+    }
+
+    @Test
+    func `Text is a SHA-224 digest when it parses with that length`() {
+        let digest = NIST.FIPS.`180-4`.SHA224.digest(Self.abc)
+        #expect(digest.count == NIST.FIPS.`180-4`.SHA224.digestLength)
+        #expect(NIST.FIPS.`180-4`.Digest(hex: digest.hex) == digest)
+        #expect(NIST.FIPS.`180-4`.Digest(hex: digest.hex.uppercased()) == nil)
+        #expect(NIST.FIPS.`180-4`.Digest(hex: String(digest.hex.dropLast())) == nil)
+        #expect(NIST.FIPS.`180-4`.Digest(hex: String(digest.hex.dropLast(2))) == nil)
     }
 }

@@ -3,19 +3,36 @@ public import Standard_Library_Extensions_Span
 
 extension NIST.FIPS.`180-4`.SHA256 {
     public struct Hasher: Sendable {
-        var h0: UInt32 = 0x6a09_e667
-        var h1: UInt32 = 0xbb67_ae85
-        var h2: UInt32 = 0x3c6e_f372
-        var h3: UInt32 = 0xa54f_f53a
-        var h4: UInt32 = 0x510e_527f
-        var h5: UInt32 = 0x9b05_688c
-        var h6: UInt32 = 0x1f83_d9ab
-        var h7: UInt32 = 0x5be0_cd19
+        var h0: UInt32
+        var h1: UInt32
+        var h2: UInt32
+        var h3: UInt32
+        var h4: UInt32
+        var h5: UInt32
+        var h6: UInt32
+        var h7: UInt32
+        let outputWords: Int
         var buffer = InlineArray<64, UInt8>(repeating: 0)
         var pending = 0
         var totalBytes: UInt64 = 0
 
-        public init() {}
+        public init() {
+            self.init(
+                initial: (
+                    0x6a09_e667, 0xbb67_ae85, 0x3c6e_f372, 0xa54f_f53a, 0x510e_527f, 0x9b05_688c, 0x1f83_d9ab,
+                    0x5be0_cd19
+                ),
+                outputWords: 8
+            )
+        }
+
+        init(
+            initial: (UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32, UInt32),
+            outputWords: Int
+        ) {
+            (h0, h1, h2, h3, h4, h5, h6, h7) = initial
+            self.outputWords = outputWords
+        }
     }
 }
 
@@ -156,7 +173,9 @@ extension NIST.FIPS.`180-4`.SHA256.Hasher {
         result.store(copy.h4, at: 16)
         result.store(copy.h5, at: 20)
         result.store(copy.h6, at: 24)
-        result.store(copy.h7, at: 28)
-        return NIST.FIPS.`180-4`.Digest(storage: result, count: 32)
+        if copy.outputWords == 8 {
+            result.store(copy.h7, at: 28)
+        }
+        return NIST.FIPS.`180-4`.Digest(storage: result, count: copy.outputWords &* 4)
     }
 }

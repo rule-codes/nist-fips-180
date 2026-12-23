@@ -42,6 +42,24 @@
         }
 
         @Test
+        func `NIST.FIPS.180-4.SHA224.digest(_:)`() {
+            let message = [Byte](repeating: Byte(bitPattern: 0x61), count: 100)
+            Self.record("NIST.FIPS.`180-4`.SHA224.digest(_:)", expected: 0) {
+                Benchmark.consume(NIST.FIPS.`180-4`.SHA224.digest(message))
+            }
+        }
+
+        @Test
+        func `NIST.FIPS.180-4.SHA224.Hasher.update(_:)`() {
+            let message = [Byte](repeating: Byte(bitPattern: 0x61), count: 100)
+            var hasher = NIST.FIPS.`180-4`.SHA224.Hasher()
+            Self.record("NIST.FIPS.`180-4`.SHA224.Hasher.update(_:)", expected: 0) {
+                hasher.update(message)
+            }
+            Benchmark.consume(hasher.finalize())
+        }
+
+        @Test
         func `NIST.FIPS.180-4.SHA384.digest(_:)`() {
             let message = [Byte](repeating: Byte(bitPattern: 0x61), count: 100)
             Self.record("NIST.FIPS.`180-4`.SHA384.digest(_:)", expected: 0) {
