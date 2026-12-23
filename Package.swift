@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "nist-fips-180-4",
+    name: "nist-fips-180",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "NIST FIPS 180-4", targets: ["NIST FIPS 180-4"])
+        .library(name: "NIST FIPS 180", targets: ["NIST FIPS 180"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
@@ -27,7 +27,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "NIST FIPS 180-4",
+            name: "NIST FIPS 180",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
                 .product(name: "NIST FIPS", package: "nist-fips"),
@@ -35,9 +35,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "NIST FIPS 180-4 Tests",
+            name: "NIST FIPS 180 Tests",
             dependencies: [
-                .target(name: "NIST FIPS 180-4"),
+                .target(name: "NIST FIPS 180"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Benchmark", package: "benchmark"),
                 .product(name: "Apple Darwin", package: "apple-darwin", condition: .when(platforms: [.macOS])),

@@ -1,7 +1,7 @@
 public import Byte
 public import Standard_Library_Extensions_Span
 
-extension NIST.FIPS.`180-4`.SHA1 {
+extension NIST.FIPS.`180`.SHA1 {
     public struct Hasher: Sendable {
         var h0: UInt32 = 0x6745_2301
         var h1: UInt32 = 0xefcd_ab89
@@ -16,7 +16,7 @@ extension NIST.FIPS.`180-4`.SHA1 {
     }
 }
 
-extension NIST.FIPS.`180-4`.SHA1.Hasher {
+extension NIST.FIPS.`180`.SHA1.Hasher {
 
     public mutating func update(_ bytes: borrowing Span.Raw) {
         let count = bytes.byteCount
@@ -108,7 +108,7 @@ extension NIST.FIPS.`180-4`.SHA1.Hasher {
         }
     }
 
-    public func finalize() -> NIST.FIPS.`180-4`.Digest {
+    public func finalize() -> NIST.FIPS.`180`.Digest {
         var copy = self
         let bitLength = copy.totalBytes &* 8
         copy.buffer[copy.pending] = 0x80
@@ -137,6 +137,6 @@ extension NIST.FIPS.`180-4`.SHA1.Hasher {
         result.store(copy.h2, at: 8)
         result.store(copy.h3, at: 12)
         result.store(copy.h4, at: 16)
-        return NIST.FIPS.`180-4`.Digest(storage: result, count: 20)
+        return NIST.FIPS.`180`.Digest(storage: result, count: 20)
     }
 }
