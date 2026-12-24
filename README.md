@@ -31,6 +31,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `NIST.FIPS.180.Digest` (struct)
 - `NIST.FIPS.180.SHA1` (enum)
 - `NIST.FIPS.180.SHA1.Hasher` (struct)
+- `NIST.FIPS.180.SHA224` (enum)
+- `NIST.FIPS.180.SHA224.Hasher` (struct)
 - `NIST.FIPS.180.SHA256` (enum)
 - `NIST.FIPS.180.SHA256.Hasher` (struct)
 - `NIST.FIPS.180.SHA384` (enum)
