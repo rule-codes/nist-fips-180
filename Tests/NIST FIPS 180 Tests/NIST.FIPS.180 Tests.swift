@@ -212,6 +212,13 @@ extension `NIST.FIPS.180 Tests` {
         #expect(NIST.FIPS.`180`.Digest(bytes: bytes).hashValue == digest.hashValue)
         #expect(NIST.FIPS.`180`.Digest(bytes: []) != digest)
     }
+
+    @Test
+    func `An array of a digest's bit patterns holds each of its bytes`() {
+        let digest = NIST.FIPS.`180`.SHA384.digest(Self.abc)
+        #expect([UInt8](bitPatterns: digest) == digest.bytes.map(\.bitPattern))
+        #expect([UInt8](bitPatterns: NIST.FIPS.`180`.Digest(bytes: [])) == [])
+    }
 }
 
 extension `NIST.FIPS.180 Tests` {

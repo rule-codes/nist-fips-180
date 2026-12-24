@@ -23,6 +23,14 @@
         }
 
         @Test
+        func `Array(bitPatterns: NIST.FIPS.180.Digest)`() {
+            let digest = NIST.FIPS.`180`.Digest(bytes: [Byte](repeating: Byte(bitPattern: 0x61), count: 32))
+            Self.record("Swift.Array.init(bitPatterns:)", expected: 1) {
+                Benchmark.consume([UInt8](bitPatterns: digest))
+            }
+        }
+
+        @Test
         func `NIST.FIPS.180.Digest.span`() {
             let digest = NIST.FIPS.`180`.Digest(bytes: [Byte](repeating: Byte(bitPattern: 0x61), count: 32))
             Self.record("NIST.FIPS.`180`.Digest.span", expected: 0) {
