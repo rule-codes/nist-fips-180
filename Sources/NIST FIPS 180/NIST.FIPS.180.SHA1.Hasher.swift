@@ -52,11 +52,13 @@ extension NIST.FIPS.`180`.SHA1.Hasher {
     }
 
     private mutating func compress(_ bytes: borrowing Span.Raw, from offset: Int, blocks: Int) {
-        guard blocks > 0 else { return }
         var w = InlineArray<16, UInt32>(repeating: 0)
         var start = offset
         let end = offset &+ blocks &* 64
         while start < end {
+            for slot in 0..<16 {
+                w[slot] = unsafe bytes.unsafeLoadUnaligned(fromByteOffset: start &+ slot &* 4, as: UInt32.self).bigEndian
+            }
             var a = h0
             var b = h1
             var c = h2
@@ -64,39 +66,37 @@ extension NIST.FIPS.`180`.SHA1.Hasher {
             var e = h4
 
             var round = 0
+            while round < 20 {
+                Self.choose(a, &b, c, d, &e, 0x5a82_7999 &+ Self.word(&w, round))
+                Self.choose(e, &a, b, c, &d, 0x5a82_7999 &+ Self.word(&w, round &+ 1))
+                Self.choose(d, &e, a, b, &c, 0x5a82_7999 &+ Self.word(&w, round &+ 2))
+                Self.choose(c, &d, e, a, &b, 0x5a82_7999 &+ Self.word(&w, round &+ 3))
+                Self.choose(b, &c, d, e, &a, 0x5a82_7999 &+ Self.word(&w, round &+ 4))
+                round &+= 5
+            }
+            while round < 40 {
+                Self.parity(a, &b, c, d, &e, 0x6ed9_eba1 &+ Self.word(&w, round))
+                Self.parity(e, &a, b, c, &d, 0x6ed9_eba1 &+ Self.word(&w, round &+ 1))
+                Self.parity(d, &e, a, b, &c, 0x6ed9_eba1 &+ Self.word(&w, round &+ 2))
+                Self.parity(c, &d, e, a, &b, 0x6ed9_eba1 &+ Self.word(&w, round &+ 3))
+                Self.parity(b, &c, d, e, &a, 0x6ed9_eba1 &+ Self.word(&w, round &+ 4))
+                round &+= 5
+            }
+            while round < 60 {
+                Self.majority(a, &b, c, d, &e, 0x8f1b_bcdc &+ Self.word(&w, round))
+                Self.majority(e, &a, b, c, &d, 0x8f1b_bcdc &+ Self.word(&w, round &+ 1))
+                Self.majority(d, &e, a, b, &c, 0x8f1b_bcdc &+ Self.word(&w, round &+ 2))
+                Self.majority(c, &d, e, a, &b, 0x8f1b_bcdc &+ Self.word(&w, round &+ 3))
+                Self.majority(b, &c, d, e, &a, 0x8f1b_bcdc &+ Self.word(&w, round &+ 4))
+                round &+= 5
+            }
             while round < 80 {
-                let slot = round & 15
-                let word: UInt32
-                if round < 16 {
-                    word = unsafe bytes.unsafeLoadUnaligned(fromByteOffset: start &+ round &* 4, as: UInt32.self).bigEndian
-                } else {
-                    let x = w[(round &+ 13) & 15] ^ w[(round &+ 8) & 15] ^ w[(round &+ 2) & 15] ^ w[slot]
-                    word = (x << 1) | (x >> 31)
-                }
-                w[slot] = word
-
-                let f: UInt32
-                let k: UInt32
-                if round < 20 {
-                    f = (b & c) | ((~b) & d)
-                    k = 0x5a82_7999
-                } else if round < 40 {
-                    f = b ^ c ^ d
-                    k = 0x6ed9_eba1
-                } else if round < 60 {
-                    f = (b & c) | (b & d) | (c & d)
-                    k = 0x8f1b_bcdc
-                } else {
-                    f = b ^ c ^ d
-                    k = 0xca62_c1d6
-                }
-                let temp = ((a << 5) | (a >> 27)) &+ f &+ e &+ k &+ word
-                e = d
-                d = c
-                c = (b << 30) | (b >> 2)
-                b = a
-                a = temp
-                round &+= 1
+                Self.parity(a, &b, c, d, &e, 0xca62_c1d6 &+ Self.word(&w, round))
+                Self.parity(e, &a, b, c, &d, 0xca62_c1d6 &+ Self.word(&w, round &+ 1))
+                Self.parity(d, &e, a, b, &c, 0xca62_c1d6 &+ Self.word(&w, round &+ 2))
+                Self.parity(c, &d, e, a, &b, 0xca62_c1d6 &+ Self.word(&w, round &+ 3))
+                Self.parity(b, &c, d, e, &a, 0xca62_c1d6 &+ Self.word(&w, round &+ 4))
+                round &+= 5
             }
 
             h0 &+= a
@@ -106,6 +106,34 @@ extension NIST.FIPS.`180`.SHA1.Hasher {
             h4 &+= e
             start &+= 64
         }
+    }
+
+    @inline(__always)
+    private static func word(_ w: inout InlineArray<16, UInt32>, _ round: Int) -> UInt32 {
+        let slot = round & 15
+        if round >= 16 {
+            let x = w[(round &+ 13) & 15] ^ w[(round &+ 8) & 15] ^ w[(round &+ 2) & 15] ^ w[slot]
+            w[slot] = (x << 1) | (x >> 31)
+        }
+        return w[slot]
+    }
+
+    @inline(__always)
+    private static func choose(_ a: UInt32, _ b: inout UInt32, _ c: UInt32, _ d: UInt32, _ e: inout UInt32, _ added: UInt32) {
+        e &+= ((a << 5) | (a >> 27)) &+ (d ^ (b & (c ^ d))) &+ added
+        b = (b << 30) | (b >> 2)
+    }
+
+    @inline(__always)
+    private static func parity(_ a: UInt32, _ b: inout UInt32, _ c: UInt32, _ d: UInt32, _ e: inout UInt32, _ added: UInt32) {
+        e &+= ((a << 5) | (a >> 27)) &+ (b ^ c ^ d) &+ added
+        b = (b << 30) | (b >> 2)
+    }
+
+    @inline(__always)
+    private static func majority(_ a: UInt32, _ b: inout UInt32, _ c: UInt32, _ d: UInt32, _ e: inout UInt32, _ added: UInt32) {
+        e &+= ((a << 5) | (a >> 27)) &+ ((b & c) | (d & (b | c))) &+ added
+        b = (b << 30) | (b >> 2)
     }
 
     public func finalize() -> NIST.FIPS.`180`.Digest {
