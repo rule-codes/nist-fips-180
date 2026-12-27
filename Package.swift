@@ -40,6 +40,7 @@ let package = Package(
                 .target(name: "NIST FIPS 180"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Benchmark", package: "benchmark"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
                 .product(name: "Apple Darwin", package: "apple-darwin", condition: .when(platforms: [.macOS])),
                 .product(name: "Apple Darwin Memory", package: "apple-darwin", condition: .when(platforms: [.macOS])),
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
@@ -48,7 +49,8 @@ let package = Package(
                     package: "linux-kernel",
                     condition: .when(platforms: [.linux])
                 ),
-            ]
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
