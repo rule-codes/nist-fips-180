@@ -8,7 +8,7 @@ extension NIST.FIPS.`180`.SHA224 {
                 0xc105_9ed8, 0x367c_d507, 0x3070_dd17, 0xf70e_5939, 0xffc0_0b31, 0x6858_1511, 0x64f9_8fa7,
                 0xbefa_4fa4
             ),
-            outputWords: 7
+            length: .sha224
         )
 
         public init() {}

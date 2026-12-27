@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/NIST FIPS 180/NIST.FIPS.180.Digest.swift span index",
+    "digest": "a843c9f14e7eb789-955cb978cb8d8e81",
+    "claim": "safe",
+    "reason": "storage holds 64 bytes, and count is written once, in init(length:), from Digest.Length.count, whose five raw values are 20, 28, 32, 48 and 64: the range 0..<count always lies within the 64 bytes.",
+    "writer": 9735
+  },
+  {
+    "place": "Sources/NIST FIPS 180/Swift.RawSpan.swift words unseen",
+    "digest": "fc0da4e31838e25d-91135530b2ba7a1f",
+    "claim": "safe",
+    "reason": "load(fromByteOffset:as:) needs the 16 words to lie within the bytes. The only callers are the three compress(_:from:blocks:), which read at start while start < end, a whole number of 16-word blocks after offset. update(_:) gives as blocks the whole blocks that fit in the bytes left after offset, and compressBuffer() gives one block of a buffer that is one block long, so the last read ends at or before the end of the bytes.",
+    "writer": 9735
+  }
+]

@@ -11,10 +11,9 @@ extension NIST.FIPS.`180`.SHA512 {
         var h5: UInt64
         var h6: UInt64
         var h7: UInt64
-        let outputWords: Int
         var buffer = InlineArray<128, UInt8>(repeating: 0)
-        var pending = 0
         var totalBytes: UInt64 = 0
+        let length: NIST.FIPS.`180`.Digest.Length
 
         public init() {
             self.init(
@@ -22,16 +21,16 @@ extension NIST.FIPS.`180`.SHA512 {
                     0x6a09_e667_f3bc_c908, 0xbb67_ae85_84ca_a73b, 0x3c6e_f372_fe94_f82b, 0xa54f_f53a_5f1d_36f1,
                     0x510e_527f_ade6_82d1, 0x9b05_688c_2b3e_6c1f, 0x1f83_d9ab_fb41_bd6b, 0x5be0_cd19_137e_2179
                 ),
-                outputWords: 8
+                length: .sha512
             )
         }
 
         init(
             initial: (UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64, UInt64),
-            outputWords: Int
+            length: NIST.FIPS.`180`.Digest.Length
         ) {
             (h0, h1, h2, h3, h4, h5, h6, h7) = initial
-            self.outputWords = outputWords
+            self.length = length
         }
     }
 }
@@ -61,25 +60,26 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
     ]
 
     public mutating func update(_ bytes: borrowing Span.Raw) {
-        let count = bytes.byteCount
-        totalBytes &+= UInt64(count)
+        let message = Span<UInt8>(viewing: copy bytes)
+        let count = message.count
+        let held = Int(truncatingIfNeeded: totalBytes) & 127
+        totalBytes &+= UInt64(truncatingIfNeeded: count)
         var offset = 0
-        if pending > 0 {
-            while pending < 128, offset < count {
-                buffer[pending] = unsafe bytes.unsafeLoad(fromByteOffset: offset, as: UInt8.self)
-                pending &+= 1
-                offset &+= 1
+        if held > 0 {
+            for slot in held..<128 {
+                guard offset < message.count else { return }
+                buffer[slot] = message[offset]
+                offset += 1
             }
-            guard pending == 128 else { return }
             compressBuffer()
         }
         let whole = (count &- offset) / 128
         compress(bytes, from: offset, blocks: whole)
-        offset &+= whole &* 128
-        while offset < count {
-            buffer[pending] = unsafe bytes.unsafeLoad(fromByteOffset: offset, as: UInt8.self)
-            pending &+= 1
-            offset &+= 1
+        offset = (offset &+ whole &* 128) & Int.max
+        let start = offset
+        while offset < message.count {
+            buffer[(offset &- start) & 127] = message[offset]
+            offset += 1
         }
     }
 
@@ -90,16 +90,18 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
     private mutating func compressBuffer() {
         let block = buffer
         compress(block.span.bytes, from: 0, blocks: 1)
-        pending = 0
     }
 
     private mutating func compress(_ bytes: borrowing Span.Raw, from offset: Int, blocks: Int) {
         guard blocks > 0 else { return }
         let k = Self.k
-        var w = InlineArray<16, UInt64>(repeating: 0)
         var start = offset
         let end = offset &+ blocks &* 128
         while start < end {
+            var w: InlineArray<16, UInt64> = bytes.words(at: start)
+            for slot in w.indices {
+                w[slot] = w[slot].bigEndian
+            }
             var a = h0
             var b = h1
             var c = h2
@@ -109,12 +111,11 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
             var g = h6
             var h = h7
 
-            var round = 0
-            while round < 80 {
+            for round in 0..<80 {
                 let slot = round & 15
                 let word: UInt64
                 if round < 16 {
-                    word = unsafe bytes.unsafeLoadUnaligned(fromByteOffset: start &+ round &* 8, as: UInt64.self).bigEndian
+                    word = w[slot]
                 } else {
                     let w15 = w[(round &+ 1) & 15]
                     let s0 = ((w15 >> 1) | (w15 << 63)) ^ ((w15 >> 8) | (w15 << 56)) ^ (w15 >> 7)
@@ -139,7 +140,6 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
                 c = b
                 b = a
                 a = temp1 &+ temp2
-                round &+= 1
             }
 
             h0 &+= a
@@ -156,45 +156,35 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
 
     public func finalize() -> NIST.FIPS.`180`.Digest {
         var copy = self
-        let bitLengthHigh = copy.totalBytes >> 61
-        let bitLengthLow = copy.totalBytes &<< 3
-        copy.buffer[copy.pending] = 0x80
-        copy.pending &+= 1
-        if copy.pending > 112 {
-            while copy.pending < 128 {
-                copy.buffer[copy.pending] = 0
-                copy.pending &+= 1
-            }
+        let bitLengthHigh = totalBytes >> 61
+        let bitLengthLow = totalBytes &<< 3
+        let end = Int(truncatingIfNeeded: totalBytes) & 127
+        copy.buffer[end] = 0x80
+        for index in (end + 1)..<128 {
+            copy.buffer[index] = 0
+        }
+        if end >= 112 {
             copy.compressBuffer()
+            for index in 0..<112 {
+                copy.buffer[index] = 0
+            }
         }
-        while copy.pending < 112 {
-            copy.buffer[copy.pending] = 0
-            copy.pending &+= 1
-        }
-        var shift = 56
-        while shift >= 0 {
-            copy.buffer[copy.pending] = UInt8(truncatingIfNeeded: bitLengthHigh >> shift)
-            copy.pending &+= 1
-            shift -= 8
-        }
-        shift = 56
-        while shift >= 0 {
-            copy.buffer[copy.pending] = UInt8(truncatingIfNeeded: bitLengthLow >> shift)
-            copy.pending &+= 1
-            shift -= 8
+        for index in 0..<8 {
+            copy.buffer[112 + index] = UInt8(truncatingIfNeeded: bitLengthHigh >> (56 - index * 8))
+            copy.buffer[120 + index] = UInt8(truncatingIfNeeded: bitLengthLow >> (56 - index * 8))
         }
         copy.compressBuffer()
-        var result = InlineArray<64, Byte>(repeating: Byte(bitPattern: 0))
-        result.store(copy.h0, at: 0)
-        result.store(copy.h1, at: 8)
-        result.store(copy.h2, at: 16)
-        result.store(copy.h3, at: 24)
-        result.store(copy.h4, at: 32)
-        result.store(copy.h5, at: 40)
-        if copy.outputWords == 8 {
-            result.store(copy.h6, at: 48)
-            result.store(copy.h7, at: 56)
+        var digest = NIST.FIPS.`180`.Digest(length: length)
+        digest.store(copy.h0, at: 0)
+        digest.store(copy.h1, at: 8)
+        digest.store(copy.h2, at: 16)
+        digest.store(copy.h3, at: 24)
+        digest.store(copy.h4, at: 32)
+        digest.store(copy.h5, at: 40)
+        if length == .sha512 {
+            digest.store(copy.h6, at: 48)
+            digest.store(copy.h7, at: 56)
         }
-        return NIST.FIPS.`180`.Digest(storage: result, count: copy.outputWords &* 8)
+        return digest
     }
 }
