@@ -143,10 +143,18 @@ extension NIST.FIPS.`180`.SHA256.Hasher {
     }
 
     public func finalize() -> NIST.FIPS.`180`.Digest {
+        finalize(padded: 0x80, tailBits: 0)
+    }
+
+    public func finalize(appending tail: NIST.FIPS.`180`.Tail) -> NIST.FIPS.`180`.Digest {
+        finalize(padded: tail.padded, tailBits: tail.count.rawValue)
+    }
+
+    private func finalize(padded: UInt8, tailBits: UInt8) -> NIST.FIPS.`180`.Digest {
         var copy = self
-        let bitLength = totalBytes &* 8
+        let bitLength = totalBytes &* 8 | UInt64(truncatingIfNeeded: tailBits)
         let end = Int(truncatingIfNeeded: totalBytes) & 63
-        copy.buffer[end] = 0x80
+        copy.buffer[end] = padded
         for index in (end + 1)..<64 {
             copy.buffer[index] = 0
         }

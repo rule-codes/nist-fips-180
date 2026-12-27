@@ -25,6 +25,13 @@ struct `NIST.FIPS.180 ACVP Tests` {
         Array(bytes(test.message).prefix(test.length / 8))
     }
 
+    static func tail(_ test: ACVP.Message) -> NIST.FIPS.`180`.Tail? {
+        guard let count = NIST.FIPS.`180`.Tail.Count(rawValue: UInt8(truncatingIfNeeded: test.length % 8)) else {
+            return nil
+        }
+        return NIST.FIPS.`180`.Tail(leading: count, of: bytes(test.message)[test.length / 8])
+    }
+
     static func digests(of chain: ACVP.Chain, _ digest: ([Byte]) -> NIST.FIPS.`180`.Digest) -> [String] {
         var seed = bytes(chain.seed)
         let length = seed.count
@@ -61,22 +68,23 @@ struct `NIST.FIPS.180 ACVP Tests` {
         }
     }
 
+    @Test
+    func `the SHA-256 and SHA-512 sample messages are whole bytes`() {
+        let partial = (ACVP.SHA256.messages + ACVP.SHA512.messages).filter { !$0.isWholeBytes }
+        #expect(partial.isEmpty)
+    }
+
     @Test(arguments: ACVP.SHA256.messages)
     func `SHA2-256 gives the digest NIST states`(test: ACVP.Message) {
         #expect(NIST.FIPS.`180`.SHA256.digest(Self.message(test)).hex.uppercased() == test.digest)
     }
 
-    @Test(arguments: ACVP.SHA384.messages.filter(\.isWholeBytes))
+    @Test(arguments: ACVP.SHA384.messages)
     func `SHA2-384 gives the digest NIST states`(test: ACVP.Message) {
-        #expect(NIST.FIPS.`180`.SHA384.digest(Self.message(test)).hex.uppercased() == test.digest)
-    }
-
-    @Test
-    func `SHA2-384 leaves out the 892 messages that are no whole number of bytes, for job 11044`() {
-        let left = ACVP.SHA384.messages.filter { !$0.isWholeBytes }
-        let others = (ACVP.SHA256.messages + ACVP.SHA512.messages).filter { !$0.isWholeBytes }
-        #expect(left.count == 892)
-        #expect(others.isEmpty)
+        var hasher = NIST.FIPS.`180`.SHA384.Hasher()
+        hasher.update(Self.message(test))
+        let digest = if let tail = Self.tail(test) { hasher.finalize(appending: tail) } else { hasher.finalize() }
+        #expect(digest.hex.uppercased() == test.digest)
     }
 
     @Test(arguments: ACVP.SHA512.messages)

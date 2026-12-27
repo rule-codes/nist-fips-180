@@ -155,11 +155,19 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
     }
 
     public func finalize() -> NIST.FIPS.`180`.Digest {
+        finalize(padded: 0x80, tailBits: 0)
+    }
+
+    public func finalize(appending tail: NIST.FIPS.`180`.Tail) -> NIST.FIPS.`180`.Digest {
+        finalize(padded: tail.padded, tailBits: tail.count.rawValue)
+    }
+
+    private func finalize(padded: UInt8, tailBits: UInt8) -> NIST.FIPS.`180`.Digest {
         var copy = self
         let bitLengthHigh = totalBytes >> 61
-        let bitLengthLow = totalBytes &<< 3
+        let bitLengthLow = totalBytes &<< 3 | UInt64(truncatingIfNeeded: tailBits)
         let end = Int(truncatingIfNeeded: totalBytes) & 127
-        copy.buffer[end] = 0x80
+        copy.buffer[end] = padded
         for index in (end + 1)..<128 {
             copy.buffer[index] = 0
         }

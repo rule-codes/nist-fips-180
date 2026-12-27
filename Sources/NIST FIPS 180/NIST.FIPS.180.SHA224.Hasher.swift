@@ -28,4 +28,8 @@ extension NIST.FIPS.`180`.SHA224.Hasher {
     public func finalize() -> NIST.FIPS.`180`.Digest {
         base.finalize()
     }
+
+    public func finalize(appending tail: NIST.FIPS.`180`.Tail) -> NIST.FIPS.`180`.Digest {
+        base.finalize(appending: tail)
+    }
 }
