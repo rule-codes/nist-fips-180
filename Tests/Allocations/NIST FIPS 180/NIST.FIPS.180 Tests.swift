@@ -93,5 +93,13 @@
             }
             Benchmark.consume(hasher.finalize())
         }
+
+        @Test
+        func `NIST.FIPS.180.SHA512.Hasher.finalize(as: UInt8.Type)`() {
+            let hasher = NIST.FIPS.`180`.SHA512.Hasher()
+            Self.record("NIST.FIPS.`180`.SHA512.Hasher.finalize(as: UInt8.Type)", expected: 0) {
+                Benchmark.consume(hasher.finalize(as: UInt8.self))
+            }
+        }
     }
 #endif

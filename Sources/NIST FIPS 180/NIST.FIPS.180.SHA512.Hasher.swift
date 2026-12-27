@@ -187,4 +187,9 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
         }
         return digest
     }
+
+    public func finalize(as _: UInt8.Type) -> InlineArray<64, UInt8> {
+        let digest = finalize()
+        return InlineArray { index in digest.storage[index & 63].bitPattern }
+    }
 }

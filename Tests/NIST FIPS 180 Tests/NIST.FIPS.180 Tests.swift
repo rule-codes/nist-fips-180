@@ -221,6 +221,16 @@ extension `NIST.FIPS.180 Tests` {
     }
 
     @Test
+    func `A SHA-512 hash taken as 64 bit patterns holds each byte of its digest`() {
+        for length in [0, 1, 111, 112, 127, 128, 129] {
+            var hasher = NIST.FIPS.`180`.SHA512.Hasher()
+            hasher.update(Array(Self.message[0..<length]))
+            let patterns = hasher.finalize(as: UInt8.self)
+            #expect(patterns.indices.map { patterns[$0] } == [UInt8](bitPatterns: hasher.finalize()))
+        }
+    }
+
+    @Test
     func `An array of a digest's bit patterns holds each of its bytes`() {
         let digest = NIST.FIPS.`180`.SHA384.digest(Self.abc)
         #expect([UInt8](bitPatterns: digest) == digest.bytes.map(\.bitPattern))
