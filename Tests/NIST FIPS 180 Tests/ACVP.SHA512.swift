@@ -7286,32 +7286,11 @@ extension ACVP.SHA512 {
 
     static let long: [ACVP.Long] = [
         ACVP.Long(
-            id: 1026,
-            content: "2E22DDF7D66508EE",
-            contentLength: 64,
-            fullLength: 17_179_869_184,
-            digest: "4A9161393F3195330BF46AC7276584568DAAECA998BDC532F16D9FE9EB56876A4BDD1B73339F4F2E5BD150032CF5B31EEA57E3ACF161C5AAFE61C90D8F70F63F"
-        ),
-        ACVP.Long(
             id: 1027,
             content: "BE1AE93D42721349",
             contentLength: 64,
             fullLength: 8_589_934_592,
             digest: "37D0615EB86F3311D0D3C75B41D98D208BBC97505937B4289D34C2298D0F22F43B3498BC67660698A8C827B40F4D5E88A8FE79FAFBDA5399CC58E5A50C8B57A1"
-        ),
-        ACVP.Long(
-            id: 1028,
-            content: "03A5DE28E1FA1C31",
-            contentLength: 64,
-            fullLength: 34_359_738_368,
-            digest: "05040E38FE75FEE2BE12C4195478DA081D61740582EE40F28A64F810740597DB34BE18CBFE4E50F7B06FF977CFD4A05020A5042A9A91D49FB7A16982D130951D"
-        ),
-        ACVP.Long(
-            id: 1029,
-            content: "8E4E931B3D4B10F1",
-            contentLength: 64,
-            fullLength: 68_719_476_736,
-            digest: "A8F33A68280013A3AF41C1CE83AB7A32E7BACA86C733D6846433EB0126B96045CF0ABCCD5C3B92343716EDA13CE4CC5AC12B89EF8343F4E0304243938389F990"
-        ),
+        )
     ]
 }

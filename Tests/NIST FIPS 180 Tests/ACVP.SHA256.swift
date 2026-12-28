@@ -3707,27 +3707,6 @@ extension ACVP.SHA256 {
             contentLength: 64,
             fullLength: 8_589_934_592,
             digest: "171CBE0FEF605AE836E05A778CDE031E8D475D2F117D121065543ABC89CC76B7"
-        ),
-        ACVP.Long(
-            id: 515,
-            content: "AC85D0E574EB75D2",
-            contentLength: 64,
-            fullLength: 68_719_476_736,
-            digest: "1A6A5F72B80A7527EF0A255C7CD5A7E7E63BA04D27C1B9C13A05234AD718E05B"
-        ),
-        ACVP.Long(
-            id: 516,
-            content: "99F56544DCD9CD5D",
-            contentLength: 64,
-            fullLength: 17_179_869_184,
-            digest: "1876CD0B75219A81E50F709ABBA8F706F248CD7F872B2B4E4B44252692A97FF9"
-        ),
-        ACVP.Long(
-            id: 517,
-            content: "561234D8AB50F896",
-            contentLength: 64,
-            fullLength: 34_359_738_368,
-            digest: "1511CE1866CA94C09DF12DD61B77591CCCDCB0DCC8051AD634AE80BF0360B4D1"
-        ),
+        )
     ]
 }

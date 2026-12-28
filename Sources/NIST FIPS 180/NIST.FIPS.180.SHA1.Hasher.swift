@@ -112,27 +112,27 @@ extension NIST.FIPS.`180`.SHA1.Hasher {
         let slot = round & 15
         if round >= 16 {
             let x = w[(round &+ 13) & 15] ^ w[(round &+ 8) & 15] ^ w[(round &+ 2) & 15] ^ w[slot]
-            w[slot] = (x << 1) | (x >> 31)
+            w[slot] = (x &<< 1) | (x &>> 31)
         }
         return w[slot]
     }
 
     @inline(__always)
     private static func choose(_ a: UInt32, _ b: inout UInt32, _ c: UInt32, _ d: UInt32, _ e: inout UInt32, _ added: UInt32) {
-        e &+= ((a << 5) | (a >> 27)) &+ (d ^ (b & (c ^ d))) &+ added
-        b = (b << 30) | (b >> 2)
+        e &+= ((a &<< 5) | (a &>> 27)) &+ (d ^ (b & (c ^ d))) &+ added
+        b = (b &<< 30) | (b &>> 2)
     }
 
     @inline(__always)
     private static func parity(_ a: UInt32, _ b: inout UInt32, _ c: UInt32, _ d: UInt32, _ e: inout UInt32, _ added: UInt32) {
-        e &+= ((a << 5) | (a >> 27)) &+ (b ^ c ^ d) &+ added
-        b = (b << 30) | (b >> 2)
+        e &+= ((a &<< 5) | (a &>> 27)) &+ (b ^ c ^ d) &+ added
+        b = (b &<< 30) | (b &>> 2)
     }
 
     @inline(__always)
     private static func majority(_ a: UInt32, _ b: inout UInt32, _ c: UInt32, _ d: UInt32, _ e: inout UInt32, _ added: UInt32) {
-        e &+= ((a << 5) | (a >> 27)) &+ ((b & c) | (d & (b | c))) &+ added
-        b = (b << 30) | (b >> 2)
+        e &+= ((a &<< 5) | (a &>> 27)) &+ ((b & c) | (d & (b | c))) &+ added
+        b = (b &<< 30) | (b &>> 2)
     }
 
     public func finalize() -> NIST.FIPS.`180`.Digest {

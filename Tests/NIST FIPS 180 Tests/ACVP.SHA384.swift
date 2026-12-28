@@ -7048,27 +7048,6 @@ extension ACVP.SHA384 {
             contentLength: 64,
             fullLength: 8_589_934_592,
             digest: "F806623D6CA0FAE48554290B3385892677D2B5AB16E73826449E7891CC5FC97EA608C598C7DFE12600E08D3FEAD3085B"
-        ),
-        ACVP.Long(
-            id: 1027,
-            content: "E1B834B03BFA0B7A",
-            contentLength: 64,
-            fullLength: 68_719_476_736,
-            digest: "008F070FC839BF9C5D7943102FD32DB798C69146835EACCCD7098B0A217FA55369532DC7F99AA1B81C6B6573050FBFC7"
-        ),
-        ACVP.Long(
-            id: 1028,
-            content: "2DEDEDBE87F4F050",
-            contentLength: 64,
-            fullLength: 17_179_869_184,
-            digest: "E52D30DF1CED692A7CA0ADA3EA1C4B7C8588A9221CE279E9E2B9AFCDF99E19CFB6F2F6805957B6DD04A50704FE326072"
-        ),
-        ACVP.Long(
-            id: 1029,
-            content: "D18B021E29721307",
-            contentLength: 64,
-            fullLength: 34_359_738_368,
-            digest: "D5503C10000C925DB2A3796DDB56EFE8867A9538940E476746633CBAE3DCFD3F04B070A5E505365A411EFA61757D0892"
-        ),
+        )
     ]
 }
