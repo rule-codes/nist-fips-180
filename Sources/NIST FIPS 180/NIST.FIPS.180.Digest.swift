@@ -81,7 +81,7 @@ extension NIST.FIPS.`180`.Digest: Hashable {
 
 extension NIST.FIPS.`180`.Digest {
 
-    public static let lengths: Swift::Set<Int> = Swift::Set(Length.allCases.map(\.count))
+    public static let lengths: Swift::Set<Int> = Swift::Set(Length.allCases.map { $0.count })
 
     public var hex: String {
         var digits = InlineArray<128, UInt8>(repeating: 0)
