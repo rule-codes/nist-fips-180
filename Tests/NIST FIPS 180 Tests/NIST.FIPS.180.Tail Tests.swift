@@ -33,6 +33,74 @@ struct `NIST.FIPS.180.Tail Tests` {
         Vector(whole: 1000, count: .six, digest: "c3719e9e735b558ef6bb535ccc01a7703c270e59"),
     ]
 
+    static let sha224: [Vector] = [
+        Vector(
+            whole: 0,
+            count: .one,
+            digest: "0d05096bca2a4a77a2b47a05a59618d01174b37892376135c1b6e957"
+        ),
+        Vector(
+            whole: 0,
+            count: .two,
+            digest: "ef9c947a47bb9311a0f2b8939cfc12090554868b3b64d8f71e6442f3"
+        ),
+        Vector(
+            whole: 0,
+            count: .three,
+            digest: "0dab2ee5972a83cec1c0876c094b15ab0668bf8172f7daa06707f6f5"
+        ),
+        Vector(
+            whole: 0,
+            count: .four,
+            digest: "89a104bdb66384f121a1b5517d372931dbd4382678d81c47482eff65"
+        ),
+        Vector(
+            whole: 0,
+            count: .five,
+            digest: "3e2f27de5f0ef44bc7612ddead8b426e277ecdcc4a9f266c17222231"
+        ),
+        Vector(
+            whole: 0,
+            count: .six,
+            digest: "e3402c72c584a617e5becd3495e7f6d16d9dee41ba1aec370b900096"
+        ),
+        Vector(
+            whole: 0,
+            count: .seven,
+            digest: "beacebdbae8828daefc4ab5bf5a436181d3909095d967f30b7c9ad16"
+        ),
+        Vector(
+            whole: 3,
+            count: .four,
+            digest: "bdf6f4618a8666d540efe57d92d47930eee6901b56545a32c0b80950"
+        ),
+        Vector(
+            whole: 55,
+            count: .seven,
+            digest: "3c35277ddd1a29d98118c6c4e1795467f661dc18bfa9c9ca04309da8"
+        ),
+        Vector(
+            whole: 56,
+            count: .one,
+            digest: "0c69c3186286573d143b559c2589f9b2131e8cb8ff2b310ae2f19c41"
+        ),
+        Vector(
+            whole: 63,
+            count: .seven,
+            digest: "2aa9f8e1e0cc6005ff8a236656e90ecd67dd9a59fb4c5646c6da2e99"
+        ),
+        Vector(
+            whole: 64,
+            count: .three,
+            digest: "c8a74baf13db596b9b634882a30ff00b51f049659262d589715ba03f"
+        ),
+        Vector(
+            whole: 1000,
+            count: .six,
+            digest: "6000c3d750da1faf665edef7f1ba56774fe94122423a6c7d2ee9a1b0"
+        ),
+    ]
+
     static let sha256: [Vector] = [
         Vector(
             whole: 0,
@@ -172,6 +240,13 @@ struct `NIST.FIPS.180.Tail Tests` {
     @Test(arguments: Self.sha1)
     func `SHA-1 hashes a message that ends within a byte`(vector: Vector) {
         var hasher = NIST.FIPS.`180`.SHA1.Hasher()
+        hasher.update(vector.bytes)
+        #expect(hasher.finalize(appending: vector.tail).hex == vector.digest)
+    }
+
+    @Test(arguments: Self.sha224)
+    func `SHA-224 hashes a message that ends within a byte`(vector: Vector) {
+        var hasher = NIST.FIPS.`180`.SHA224.Hasher()
         hasher.update(vector.bytes)
         #expect(hasher.finalize(appending: vector.tail).hex == vector.digest)
     }
