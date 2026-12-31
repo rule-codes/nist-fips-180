@@ -3,13 +3,13 @@ public import Byte
 extension NIST.FIPS.`180` {
 
     public struct Digest: Sendable {
-        var storage: InlineArray<64, Byte>
-
         public let count: Int
 
+        var storage: InlineArray<64, Byte>
+
         init(length: Length) {
-            storage = InlineArray(repeating: Byte(bitPattern: 0))
             count = length.count
+            storage = InlineArray(repeating: Byte(bitPattern: 0))
         }
 
         public init?(bytes: [Byte]) {

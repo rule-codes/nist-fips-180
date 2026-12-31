@@ -1,7 +1,8 @@
 import Byte
 import Foundation
-import NIST_FIPS_180
 import Testing
+
+@testable import NIST_FIPS_180
 
 @Suite(.serialized)
 struct `NIST.FIPS.180 Tests` {
@@ -16,6 +17,13 @@ struct `NIST.FIPS.180 Tests` {
 
     @Suite
     struct Unit {
+        @Test
+        func `a digest holds its public count before its bytes`() throws {
+            let count = try #require(MemoryLayout<NIST.FIPS.`180`.Digest>.offset(of: \.count))
+            let storage = try #require(MemoryLayout<NIST.FIPS.`180`.Digest>.offset(of: \.storage))
+            #expect(count < storage)
+        }
+
         @Test
         func `sha256 matches the standards vectors`() {
             #expect(
