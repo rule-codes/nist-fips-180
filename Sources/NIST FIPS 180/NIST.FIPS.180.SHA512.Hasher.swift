@@ -76,11 +76,9 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
         let whole = (count &- offset) / 128
         compress(bytes, from: offset, blocks: whole)
         offset = (offset &+ whole &* 128) & Int.max
-        let start = offset
-        while offset < message.count {
-            buffer[(offset &- start) & 127] = message[offset]
-            offset += 1
-        }
+        let tail = (count &- offset) & 127
+        let start = count &- tail
+        for slot in 0..<tail { buffer[slot] = message[start &+ slot] }
     }
 
     public mutating func update(_ bytes: [Byte]) {
