@@ -15,6 +15,14 @@
         }
 
         @Test
+        func `NIST.FIPS.180.Digest.init(hex:)`() {
+            let hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+            Self.record("NIST.FIPS.`180`.Digest.init(hex:)", expected: 0) {
+                Benchmark.consume(NIST.FIPS.`180`.Digest(hex: hex))
+            }
+        }
+
+        @Test
         func `NIST.FIPS.180.Digest.bytes`() {
             let digest = NIST.FIPS.`180`.SHA256.digest([])
             Self.record("NIST.FIPS.`180`.Digest.bytes", expected: 1) {

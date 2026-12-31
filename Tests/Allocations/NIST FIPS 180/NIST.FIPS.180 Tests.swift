@@ -6,7 +6,7 @@
     extension Allocations {
         @Test
         func `NIST.FIPS.180.SHA1.digest(_: Span.Raw)`() {
-            let message = [UInt8](repeating: 0x61, count: 100)
+            let message = [UInt8](repeating: 0x61, count: 100_000)
             Self.record("NIST.FIPS.`180`.SHA1.digest(_: Span.Raw)", expected: 0) {
                 Benchmark.consume(NIST.FIPS.`180`.SHA1.digest(message.span.bytes))
             }
@@ -24,7 +24,7 @@
 
         @Test
         func `NIST.FIPS.180.SHA256.digest(_: Span.Raw)`() {
-            let message = [UInt8](repeating: 0x61, count: 100)
+            let message = [UInt8](repeating: 0x61, count: 100_000)
             Self.record("NIST.FIPS.`180`.SHA256.digest(_: Span.Raw)", expected: 0) {
                 Benchmark.consume(NIST.FIPS.`180`.SHA256.digest(message.span.bytes))
             }
@@ -60,7 +60,7 @@
 
         @Test
         func `NIST.FIPS.180.SHA384.digest(_: Span.Raw)`() {
-            let message = [UInt8](repeating: 0x61, count: 100)
+            let message = [UInt8](repeating: 0x61, count: 100_000)
             Self.record("NIST.FIPS.`180`.SHA384.digest(_: Span.Raw)", expected: 0) {
                 Benchmark.consume(NIST.FIPS.`180`.SHA384.digest(message.span.bytes))
             }
@@ -78,7 +78,7 @@
 
         @Test
         func `NIST.FIPS.180.SHA512.digest(_: Span.Raw)`() {
-            let message = [UInt8](repeating: 0x61, count: 100)
+            let message = [UInt8](repeating: 0x61, count: 100_000)
             Self.record("NIST.FIPS.`180`.SHA512.digest(_: Span.Raw)", expected: 0) {
                 Benchmark.consume(NIST.FIPS.`180`.SHA512.digest(message.span.bytes))
             }
