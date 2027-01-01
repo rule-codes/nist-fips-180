@@ -1,10 +1,9 @@
 import Byte
 import NIST_FIPS_180
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-// Messages of 2, 4 and 8 GiB, which only an optimised build hashes in reasonable time; this package is tested in
-// release. The vector of 1 GiB runs in every build, in NIST FIPS 180 Tests.
-@Suite(.timeLimit(.minutes(120)))
+@Suite(.hang)
 struct `NIST.FIPS.180 Long Data Tests` {
 
     static func bytes(_ hex: String) -> [Byte] {

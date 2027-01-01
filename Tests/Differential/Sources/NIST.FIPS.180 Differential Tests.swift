@@ -2,10 +2,11 @@
     import Byte
     import Foundation
     import NIST_FIPS_180
+    import Standard_Library_Extensions_Test_Support
     import Test_Differential
     import Testing
 
-    @Suite(.timeLimit(.minutes(120)))
+    @Suite(.hang)
     struct `NIST.FIPS.180 Differential Tests` {
         static let count = ProcessInfo.processInfo.environment["DIFFERENTIAL_INPUTS"].flatMap(UInt.init) ?? 10_000
 

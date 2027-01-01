@@ -15,6 +15,7 @@ let package = Package(
         .package(path: "../.."),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/test", branch: "main", traits: ["Differential", "Property"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .testTarget(
@@ -23,6 +24,7 @@ let package = Package(
                 .product(name: "NIST FIPS 180", package: "nist-fips-180"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Test Differential", package: "test"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Sources"
         )
