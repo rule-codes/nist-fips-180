@@ -4,7 +4,7 @@ import Testing
 
 @testable import NIST_FIPS_180
 
-@Suite(.serialized)
+@Suite
 struct `NIST.FIPS.180 Tests` {
     static let abc: [Byte] = Array("abc".utf8).map(Byte.init(_:))
     static let twoBlock: [Byte] = Array(
