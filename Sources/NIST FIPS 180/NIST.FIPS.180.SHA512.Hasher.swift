@@ -184,12 +184,21 @@ extension NIST.FIPS.`180`.SHA512.Hasher {
         digest.store(copy.h0, at: 0)
         digest.store(copy.h1, at: 8)
         digest.store(copy.h2, at: 16)
-        digest.store(copy.h3, at: 24)
-        digest.store(copy.h4, at: 32)
-        digest.store(copy.h5, at: 40)
-        if length == .sha512 {
-            digest.store(copy.h6, at: 48)
-            digest.store(copy.h7, at: 56)
+        switch length {
+        case .sha1, .sha224:
+            digest.store(UInt32(truncatingIfNeeded: copy.h3 >> 32), at: 24)
+
+        case .sha256:
+            digest.store(copy.h3, at: 24)
+
+        case .sha384, .sha512:
+            digest.store(copy.h3, at: 24)
+            digest.store(copy.h4, at: 32)
+            digest.store(copy.h5, at: 40)
+            if length == .sha512 {
+                digest.store(copy.h6, at: 48)
+                digest.store(copy.h7, at: 56)
+            }
         }
         return digest
     }

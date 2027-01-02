@@ -6,14 +6,12 @@ import Testing
 
 @Suite
 struct `NIST.FIPS.180 Tests` {
-    static let abc: [Byte] = Array("abc".utf8).map(Byte.init(_:))
-    static let twoBlock: [Byte] = Array(
-        "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq".utf8
-    ).map(Byte.init(_:))
-    static let twoBlock512: [Byte] = Array(
-        ("abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmn"
-            + "hijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu").utf8
-    ).map(Byte.init(_:))
+    static let abc: [Byte] = [Byte](utf8: "abc")
+    static let twoBlock: [Byte] = [Byte](utf8: "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")
+    static let twoBlock512: [Byte] = [Byte](
+        utf8: "abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmn"
+            + "hijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu"
+    )
 
     @Suite
     struct Unit {
@@ -89,6 +87,46 @@ struct `NIST.FIPS.180 Tests` {
             #expect(
                 NIST.FIPS.`180`.SHA384.digest(`NIST.FIPS.180 Tests`.twoBlock512).hex
                     == "09330c33f71147e83d192fc782cd1b4753111b173b3b05d22fa08086e3b0f712fcc7c71a557e2db966c3e9fa91746039"
+            )
+        }
+
+        @Test
+        func `sha512_224 matches the standards vectors`() {
+            #expect(
+                NIST.FIPS.`180`.SHA512.`224`.digest([]).hex
+                    == "6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4"
+            )
+            #expect(
+                NIST.FIPS.`180`.SHA512.`224`.digest(`NIST.FIPS.180 Tests`.abc).hex
+                    == "4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa"
+            )
+            #expect(
+                NIST.FIPS.`180`.SHA512.`224`.digest(`NIST.FIPS.180 Tests`.twoBlock512).hex
+                    == "23fec5bb94d60b23308192640b0c453335d664734fe40e7268674af9"
+            )
+            #expect(
+                NIST.FIPS.`180`.SHA512.`224`.digest([Byte](repeating: Byte(bitPattern: 0x61), count: 1_000_000)).hex
+                    == "37ab331d76f0d36de422bd0edeb22a28accd487b7a8453ae965dd287"
+            )
+        }
+
+        @Test
+        func `sha512_256 matches the standards vectors`() {
+            #expect(
+                NIST.FIPS.`180`.SHA512.`256`.digest([]).hex
+                    == "c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a"
+            )
+            #expect(
+                NIST.FIPS.`180`.SHA512.`256`.digest(`NIST.FIPS.180 Tests`.abc).hex
+                    == "53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23"
+            )
+            #expect(
+                NIST.FIPS.`180`.SHA512.`256`.digest(`NIST.FIPS.180 Tests`.twoBlock512).hex
+                    == "3928e184fb8690f840da3988121d31be65cb9d3ef83ee6146feac861e19b563a"
+            )
+            #expect(
+                NIST.FIPS.`180`.SHA512.`256`.digest([Byte](repeating: Byte(bitPattern: 0x61), count: 1_000_000)).hex
+                    == "9a59a052930187a97038cae692f30708aa6491923ef5194394dc68d56c74fb21"
             )
         }
 

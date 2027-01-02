@@ -77,6 +77,42 @@
         }
 
         @Test
+        func `NIST.FIPS.180.SHA512.224.digest(_: Span.Raw)`() {
+            let message = [UInt8](repeating: 0x61, count: 100_000)
+            Self.record("NIST.FIPS.`180`.SHA512.`224`.digest(_: Span.Raw)", expected: 0) {
+                Benchmark.consume(NIST.FIPS.`180`.SHA512.`224`.digest(message.span.bytes))
+            }
+        }
+
+        @Test
+        func `NIST.FIPS.180.SHA512.224.Hasher.update(_: Span.Raw)`() {
+            let message = [UInt8](repeating: 0x61, count: 100)
+            var hasher = NIST.FIPS.`180`.SHA512.`224`.Hasher()
+            Self.record("NIST.FIPS.`180`.SHA512.`224`.Hasher.update(_: Span.Raw)", expected: 0) {
+                hasher.update(message.span.bytes)
+            }
+            Benchmark.consume(hasher.finalize())
+        }
+
+        @Test
+        func `NIST.FIPS.180.SHA512.256.digest(_: Span.Raw)`() {
+            let message = [UInt8](repeating: 0x61, count: 100_000)
+            Self.record("NIST.FIPS.`180`.SHA512.`256`.digest(_: Span.Raw)", expected: 0) {
+                Benchmark.consume(NIST.FIPS.`180`.SHA512.`256`.digest(message.span.bytes))
+            }
+        }
+
+        @Test
+        func `NIST.FIPS.180.SHA512.256.Hasher.update(_: Span.Raw)`() {
+            let message = [UInt8](repeating: 0x61, count: 100)
+            var hasher = NIST.FIPS.`180`.SHA512.`256`.Hasher()
+            Self.record("NIST.FIPS.`180`.SHA512.`256`.Hasher.update(_: Span.Raw)", expected: 0) {
+                hasher.update(message.span.bytes)
+            }
+            Benchmark.consume(hasher.finalize())
+        }
+
+        @Test
         func `NIST.FIPS.180.SHA512.digest(_: Span.Raw)`() {
             let message = [UInt8](repeating: 0x61, count: 100_000)
             Self.record("NIST.FIPS.`180`.SHA512.digest(_: Span.Raw)", expected: 0) {
